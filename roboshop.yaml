@@ -32,4 +32,14 @@
     loop: "{{ ec2_output.results }}"
     when: action == "create"
 
+  - name: delete R53 record
+    amazon.aws.route53:
+      state: absent
+      zone: "{{domain_name}}"
+      record: "{{item.item}}.{{domain_name}}"
+      type: A
+      ttl: 1
+    loop: "{{ instances }}"
+    when: action == "delete"
+
   

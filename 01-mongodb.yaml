@@ -1,8 +1,8 @@
 - name: mongobd
-  host: local
-  connection: local
+  host: mongodb
+  become: yes
 
-- tasks:
+  tasks:
   - name: copy mongo repo
     copy:
       src: mongo.repo

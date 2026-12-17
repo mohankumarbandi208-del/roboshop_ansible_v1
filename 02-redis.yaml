@@ -1,5 +1,5 @@
-- name: redis 
-  host: redis
+- name: configure redis server 
+  hosts: redis
   become: yes
 
   tasks:

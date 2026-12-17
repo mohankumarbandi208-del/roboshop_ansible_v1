@@ -1,5 +1,5 @@
-- name: mongobd
-  host: mongodb
+- name: configure mongobd server
+  hosts: mongodb
   become: yes
 
   tasks:

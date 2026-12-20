@@ -1,4 +1,4 @@
-- name: user configuration
+- name: user server configuration
   hosts: user
   become: yes
   tasks:
@@ -13,7 +13,7 @@
       name: nodejs
       state: present
 
-  - name: create roboshop user
+  - name: create roboshop system user
     user:
       name: roboshop
       shell: /sbin/nologin
@@ -22,12 +22,12 @@
       system: yes
       comment: roboshop system user
 
-  - name: delete app directory
+  - name: delete existing app directory
     file:
       path: /app
       state: absent
 
-  - name: delete user file
+  - name: delete user.zip file
     file:
       path: /tmp/user.zip
       state: absent
@@ -66,4 +66,5 @@
       name: user
       state: present
       enable: yes
-      
+
+  

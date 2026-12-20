@@ -1,0 +1,88 @@
+- name: catalogue configuration
+  hosts: catalogue
+  become: yes
+
+  tasks:
+  - name: disable nodejs
+    command: dnf module disable nodejs -y
+
+  - name: enable nodejs:24
+    command: dnf module enable nodejs:24 -y
+
+  - name: install nodejs
+    package:
+      name: modejs
+      state: present
+
+  - name: create system user
+    user:
+      name: roboshop
+      create_home: false #disable create home directory
+      home: /app # Giving our own app directory as home directory
+      system: yes
+      shell: /sbin/nologin
+      comment: roboshop system user
+
+  - name: delete existing app directory
+    file:
+      path: /app
+      state: absent
+  
+  - name: delete existing catalogue file
+    file:
+      path: /tmp/catalogue.zip
+      state: absent
+
+  - name: create app directory
+    file: 
+      path: /app
+      state: directory
+  
+  - name: download app
+    get_url:
+      url: https://github.com/mohankumarbandi208-del/roboshop-documentation/blob/main/artifacts/cart-v4.zip
+      dest: /tmp/catalogue.zip
+
+  - name: unzip catalogue file
+    unarchive:
+      src: /tmp/catalogue.zip
+      dest: /app
+      remote_src: yes # to archive the file already present in the remote server other wise it will try to copy from ansible server
+
+  - name: Install dependencies
+    community.general.npm:
+      path: /app
+
+  - name: copy catalogue service file
+    template:
+      src: catalogue.service.j2
+      dest: /etc/systemd/system/catalogue.service
+
+  - name: copy mongo repo
+    copy:
+      src: mongo.repo
+      dest: /etc/yum.repos.d/mongo.repo
+  
+  - name: install mongodb client
+    dnf:
+      name: mongodb-mongosh
+      state: present
+  
+  - name: check data alreeady loaded
+    command: mongosh --host {{mongodb_host}} --quiet --eval 'db.getSiblingDB("catalogue").products.countDocuments()'
+    register: product_count
+
+  - name: load the data
+    shell: mongosh --host {{mongodb_host}} </app/db/master-data.js
+    when: product_count.stdout | int == 0
+
+  - name: daemon reload
+    systemd_service:
+      daemon_reload: true
+  
+  - name: start catalogue
+    service:
+      name: catalogue
+      state: restarted
+      enabled: yes
+

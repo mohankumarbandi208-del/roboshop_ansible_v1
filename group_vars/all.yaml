@@ -1,6 +1,6 @@
 ansible_user: ec2-user
 ansible_password: DevOps321
-mogodb_host: mongodb.smachiv.shop
+mongodb_host: mongodb.smachiv.shop
 redis_host: redis.smachiv.shop
 mysql_host: mysql.smachiv.shop
 rabbitmq_host: rabbitmq.smachiv.shop

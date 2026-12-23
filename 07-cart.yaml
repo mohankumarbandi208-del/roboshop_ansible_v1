@@ -61,9 +61,9 @@
     systemd_service:
       daemon_reload: true
 
-  - name: start user service
+  - name: start cart service
     service:
-      name: user
+      name: cart
       state: restarted
       enable: yes
 

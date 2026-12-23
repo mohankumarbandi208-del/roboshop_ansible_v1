@@ -8,7 +8,7 @@
   
   - name: install mqsqld server
     package:
-      name: mysqld-server
+      name: mysql-server
       state: present
 
   - name: start the service

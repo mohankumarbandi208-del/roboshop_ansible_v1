@@ -11,7 +11,7 @@
 
   - name: install nodejs
     package:
-      name: modejs
+      name: nodejs
       state: present
 
   - name: create system user
@@ -68,9 +68,13 @@
       name: mongodb-mongosh
       state: present
   
-  - name: check data alreeady loaded
+  - name: check products already loaded or not
     command: mongosh --host {{mongodb_host}} --quiet --eval 'db.getSiblingDB("catalogue").products.countDocuments()'
     register: product_count
+
+  - name: print product_count
+    debug:
+      msg: "{{ product_count }}"
 
   - name: load the data
     shell: mongosh --host {{mongodb_host}} </app/db/master-data.js
